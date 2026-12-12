@@ -65,7 +65,7 @@ export function ServiceComparisonSheet({ open, onOpenChange, selectedSlugs }: Se
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-[540px] sm:w-[640px] overflow-y-auto">
+      <SheetContent className="w-full sm:w-[640px] overflow-y-auto">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <Scale className="h-5 w-5 text-amber-500" />

@@ -290,6 +290,9 @@ export function UploadSourceStep({
             value={siteName}
             onChange={(e) => setSiteName(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
             placeholder="my-site"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             maxLength={100}
           />
           {nameError ? (

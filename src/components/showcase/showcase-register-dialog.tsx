@@ -144,7 +144,7 @@ export function ShowcaseRegisterDialog({
                 <button
                   type="button"
                   onClick={() => setImageUrl(null)}
-                  className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/80"
+                  className="absolute top-2 right-2 p-2.5 md:p-1.5 rounded-full bg-black/60 text-white md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-black/80"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>

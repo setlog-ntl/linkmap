@@ -250,7 +250,8 @@ export function SiteEditorClient({ deployId }: SiteEditorClientProps) {
   const [deployState, setDeployState] = useState<DeployState>('idle');
   const [livePreviewKey, setLivePreviewKey] = useState(0);
   const [showLiveAfterDeploy, setShowLiveAfterDeploy] = useState(false);
-  const [mobileTab, setMobileTab] = useState<MobileTab>('code');
+  // 모바일 첫 화면은 코드가 아닌 결과물(미리보기) — 모듈 스키마가 준비되면 편집 폼으로 전환
+  const [mobileTab, setMobileTab] = useState<MobileTab>('preview');
   const [showMobileFiles, setShowMobileFiles] = useState(false);
   const [showFileSidebar, setShowFileSidebar] = useState(true);
   const [previewViewport, setPreviewViewport] = useState<PreviewViewport>('desktop');
@@ -454,11 +455,13 @@ export function SiteEditorClient({ deployId }: SiteEditorClientProps) {
       }
       setModuleState(parsed);
       setModuleInitialized(true);
+      setMobileTab((prev) => (prev === 'preview' ? 'modules' : prev));
     }
     // config.ts fetch 실패(신규 배포 등) → 기본값으로 초기화
     if (configInitError) {
       setModuleState(buildInitialState(moduleSchema));
       setModuleInitialized(true);
+      setMobileTab((prev) => (prev === 'preview' ? 'modules' : prev));
     }
     // config.ts를 아직 못 가져왔으면 대기
   }, [moduleSchema, moduleInitialized, fileCache, configFileForInit, pageFileForInit, configInitError, templateSlug]);
@@ -1147,7 +1150,7 @@ export function SiteEditorClient({ deployId }: SiteEditorClientProps) {
   const selectedFileName = selectedPath?.split('/').pop() || '';
 
   return (
-    <div className="flex flex-col h-[calc(100vh-3.5rem)]">
+    <div className="flex flex-col h-[calc(100dvh-3.5rem)]">
       {/* ===== 툴바 ===== */}
       <div className="border-b px-4 sm:px-5 h-12 flex items-center justify-between bg-background/95 backdrop-blur-sm gap-3 shrink-0">
         {/* 좌측: 뒤로가기 + 사이트 정보 */}
@@ -1529,7 +1532,7 @@ export function SiteEditorClient({ deployId }: SiteEditorClientProps) {
                   style={previewViewport !== 'desktop' ? {
                     width: VIEWPORT_SIZES[previewViewport].width,
                     height: VIEWPORT_SIZES[previewViewport].height,
-                    maxHeight: 'calc(100vh - 10rem)',
+                    maxHeight: 'calc(100dvh - 10rem)',
                   } : undefined}
                 >
                   {renderPreview()}

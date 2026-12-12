@@ -22,16 +22,14 @@ export function ProjectLayoutContent({
 
     if (isCanvasView) {
         return (
-            <div className="relative h-[calc(100vh-3.5rem)] overflow-hidden">
-                {/* We can overlay ProjectTabs on top of the canvas, or omit it and rely on Sidebar */}
-                <div className="absolute top-4 left-6 z-10 w-[300px] md:hidden">
-                    <div className="bg-background/80 backdrop-blur-md rounded-lg shadow-md border p-2">
-                        <ProjectTabs projectId={projectId} />
-                    </div>
+            <div className="relative flex flex-col h-[calc(100dvh-3.5rem)] overflow-hidden">
+                {/* 모바일: 탭을 캔버스 위 고정 행으로 — 겹쳐 띄우면 맵 툴바를 가린다 */}
+                <div className="md:hidden shrink-0 border-b bg-background px-2">
+                    <ProjectTabs projectId={projectId} />
                 </div>
 
-                {/* Full-bleed children — h-full works because parent has explicit height */}
-                <div className="h-full w-full">
+                {/* Full-bleed children */}
+                <div className="flex-1 min-h-0 w-full">
                     {children}
                 </div>
             </div>

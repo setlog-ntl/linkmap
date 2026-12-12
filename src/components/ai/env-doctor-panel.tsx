@@ -95,7 +95,7 @@ export function EnvDoctorPanel({ projectId }: { projectId: string }) {
           {t(locale, 'ai.envDoctor.diagnose')}
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-[420px] sm:w-[540px] overflow-y-auto">
+      <SheetContent className="w-full sm:w-[540px] overflow-y-auto">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <Stethoscope className="h-5 w-5 text-emerald-500" />

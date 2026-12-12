@@ -354,7 +354,7 @@ export function CredentialsTable({
         {/* Actions */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity">
+            <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 transition-opacity">
               <MoreHorizontal className="h-3.5 w-3.5" />
             </Button>
           </DropdownMenuTrigger>

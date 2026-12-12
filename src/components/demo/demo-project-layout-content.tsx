@@ -21,13 +21,12 @@ export function DemoProjectLayoutContent({
 
   if (isCanvasView) {
     return (
-      <div className="flex-1 flex flex-col relative h-[calc(100vh-6.5rem)] overflow-hidden">
-        <div className="absolute top-4 left-6 z-10 w-[300px] md:hidden">
-          <div className="bg-background/80 backdrop-blur-md rounded-lg shadow-md border p-2">
-            <DemoProjectTabs projectId={projectId} />
-          </div>
+      <div className="flex-1 flex flex-col relative h-[calc(100dvh-6.5rem)] overflow-hidden">
+        {/* 모바일: 탭을 캔버스 위 고정 행으로 — 겹쳐 띄우면 맵 툴바를 가린다 */}
+        <div className="md:hidden shrink-0 border-b bg-background px-2">
+          <DemoProjectTabs projectId={projectId} />
         </div>
-        <div className="flex-1 w-full h-full">
+        <div className="flex-1 min-h-0 w-full">
           {children}
         </div>
       </div>

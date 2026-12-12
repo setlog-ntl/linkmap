@@ -126,7 +126,7 @@ export function ShowcaseComments({ showcaseId, source, currentUserId }: Showcase
                         type="button"
                         onClick={() => handleDelete(comment.id)}
                         disabled={deleteComment.isPending}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
+                        className="md:opacity-0 md:group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>

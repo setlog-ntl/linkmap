@@ -134,6 +134,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
               <Input
                 id="auth-modal-email"
                 type="email"
+                autoComplete="email"
                 placeholder="name@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -147,6 +148,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
               <Input
                 id="auth-modal-password"
                 type="password"
+                autoComplete="current-password"
                 placeholder={t(locale, 'authModal.passwordPlaceholder')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

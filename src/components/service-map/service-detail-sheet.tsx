@@ -882,7 +882,7 @@ function SheetAccountField({ projectServiceId, projectId, currentValue }: {
           >
             <User className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
             <span className="font-mono text-sm flex-1 text-left truncate">{currentValue}</span>
-            <Pencil className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+            <Pencil className="h-3 w-3 text-muted-foreground md:opacity-0 md:group-hover:opacity-100 transition-opacity shrink-0" />
           </button>
           <CopyAccountButton value={currentValue} />
         </div>
@@ -933,7 +933,7 @@ function SheetCodeBlock({ code }: { code: string }) {
       <Button
         variant="ghost"
         size="sm"
-        className="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 transition-opacity h-6 w-6 p-0"
+        className="absolute top-1.5 right-1.5 md:opacity-0 md:group-hover:opacity-100 transition-opacity h-6 w-6 p-0"
         onClick={handleCopy}
       >
         {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
@@ -997,7 +997,7 @@ function SheetNotesField({ projectServiceId, projectId, currentValue }: {
           ) : (
             <span className="italic">용도를 입력하세요</span>
           )}
-          <Pencil className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+          <Pencil className="h-3 w-3 md:opacity-0 md:group-hover:opacity-100 transition-opacity shrink-0" />
         </button>
       )}
     </div>

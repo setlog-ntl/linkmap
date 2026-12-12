@@ -208,6 +208,7 @@ export default function SignupPage() {
               <Input
                 id="email"
                 type="email"
+                autoComplete="email"
                 placeholder="name@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -219,6 +220,7 @@ export default function SignupPage() {
               <Input
                 id="password"
                 type="password"
+                autoComplete="new-password"
                 placeholder="6자 이상 입력하세요"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

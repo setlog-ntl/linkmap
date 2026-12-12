@@ -13,6 +13,7 @@ import { DependencyView } from '@/components/service-map/views/dependency-view';
 import { useServiceMapStore } from '@/stores/service-map-store';
 import { useServiceDetailStore, PANEL_WIDTH_NORMAL, PANEL_WIDTH_EXPANDED } from '@/stores/service-detail-store';
 import { useServiceMapData } from '@/components/service-map/hooks/useServiceMapData';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface ServiceMapInnerProps {
   isReadOnly?: boolean;
@@ -25,6 +26,7 @@ function ServiceMapInner({ isReadOnly = false }: ServiceMapInnerProps) {
   const isSheetOpen = useServiceDetailStore((s) => s.isOpen);
   const isExpanded = useServiceDetailStore((s) => s.isExpanded);
   const panelWidth = isExpanded ? PANEL_WIDTH_EXPANDED : PANEL_WIDTH_NORMAL;
+  const isMobile = useIsMobile();
 
   // OAuth success redirect handling (로그인 상태에서만)
   useEffect(() => {
@@ -46,7 +48,7 @@ function ServiceMapInner({ isReadOnly = false }: ServiceMapInnerProps) {
   // Loading state
   const isDataLoading = data.servicesLoading || data.depsLoading || data.connectionsLoading;
   if (isDataLoading) {
-    return <div className="h-[calc(100vh-16rem)] min-h-[500px] max-h-[900px] rounded-2xl bg-muted/50 animate-pulse" />;
+    return <div className="h-[calc(100dvh-16rem)] min-h-[500px] max-h-[900px] rounded-2xl bg-muted/50 animate-pulse" />;
   }
 
   // Empty state
@@ -57,7 +59,7 @@ function ServiceMapInner({ isReadOnly = false }: ServiceMapInnerProps) {
           <h2 className="text-lg font-bold tracking-tight shrink-0">서비스 맵</h2>
           <ViewLevelSwitcher />
         </div>
-        <div className="h-[calc(100vh-16rem)] min-h-[500px] max-h-[900px]">
+        <div className="h-[calc(100dvh-16rem)] min-h-[500px] max-h-[900px]">
           {isReadOnly ? (
             <div className="flex h-full items-center justify-center rounded-2xl border border-dashed">
               <p className="text-sm text-muted-foreground">연결된 서비스가 없습니다.</p>
@@ -74,8 +76,9 @@ function ServiceMapInner({ isReadOnly = false }: ServiceMapInnerProps) {
     <TooltipProvider>
       <div className="flex flex-col w-full h-full relative">
         <div
-          className="absolute top-16 z-10 flex items-center gap-4 transition-all duration-300"
-          style={{ right: isSheetOpen ? `calc(${panelWidth}px + 1.5rem)` : '1rem' }}
+          // 모바일: 상단은 툴바·상태 필터가 차지하므로 하단 우측으로
+          className={`absolute z-10 flex items-center gap-4 transition-all duration-300 ${isMobile ? 'bottom-safe-4' : 'top-16'}`}
+          style={{ right: isSheetOpen && !isMobile ? `calc(${panelWidth}px + 1.5rem)` : '1rem' }}
         >
           <ViewLevelSwitcher />
         </div>

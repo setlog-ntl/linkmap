@@ -337,7 +337,7 @@ const MapViewInner = memo(function MapViewInner({ data, projectId, isReadOnly = 
           proOptions={{ hideAttribution: true }}
         >
           {/* 모바일: 하단 패널과 충돌 방지를 위해 우상단으로 이동 */}
-          <Controls position={isMobile ? 'top-right' : 'bottom-left'} />
+          <Controls position='bottom-left' />
           {!isMobile && (
             <MiniMap
               nodeStrokeWidth={3}

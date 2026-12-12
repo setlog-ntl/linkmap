@@ -126,6 +126,7 @@ export function AuthGateStep() {
                 <Input
                   id="oneclick-email"
                   type="email"
+                  autoComplete="email"
                   placeholder="name@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -139,6 +140,7 @@ export function AuthGateStep() {
                 <Input
                   id="oneclick-password"
                   type="password"
+                  autoComplete="current-password"
                   placeholder={t(locale, 'authGate.passwordPlaceholder')}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

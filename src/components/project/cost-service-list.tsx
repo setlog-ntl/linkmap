@@ -255,7 +255,7 @@ export function CostServiceList({ projectId, services, budgetCurrency, usdToKrw 
                       size="sm"
                       className={cn(
                         'h-7 text-xs text-muted-foreground',
-                        'opacity-0 group-hover:opacity-100 transition-opacity'
+                        'md:opacity-0 md:group-hover:opacity-100 transition-opacity'
                       )}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -272,7 +272,7 @@ export function CostServiceList({ projectId, services, budgetCurrency, usdToKrw 
                     size="sm"
                     className={cn(
                       'h-7 text-xs text-muted-foreground',
-                      'opacity-0 group-hover:opacity-100 transition-opacity'
+                      'md:opacity-0 md:group-hover:opacity-100 transition-opacity'
                     )}
                     onClick={(e) => {
                       e.stopPropagation();

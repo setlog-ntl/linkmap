@@ -91,7 +91,7 @@ function ZoneEditToolbarInner({
                   {typeInfo.label}
                 </span>
                 <button
-                  className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-destructive/10 transition-all"
+                  className="md:opacity-0 md:group-hover:opacity-100 p-0.5 rounded hover:bg-destructive/10 transition-all"
                   onClick={() => removeZoneConnection(conn.id)}
                   title="삭제"
                 >

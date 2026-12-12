@@ -383,7 +383,7 @@ export function Header({ profile: profileProp }: HeaderProps) {
                 </Button>
               </IconTooltip>
             </SheetTrigger>
-            <SheetContent side="right" className="w-72">
+            <SheetContent side="right" className="w-72 overflow-y-auto pb-safe">
               {/* 스크린리더용 제목 (Radix Dialog 접근성 요구) — 시각적으로는 숨김 */}
               <SheetTitle className="sr-only">메뉴</SheetTitle>
               <nav className="flex flex-col gap-2 mt-8">

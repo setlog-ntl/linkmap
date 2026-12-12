@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAiChat } from '@/lib/hooks/use-ai-chat';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { RecommendationCards } from './recommendation-cards';
 import { QuickActionButtons } from './quick-action-buttons';
 import { useLocaleStore } from '@/stores/locale-store';
@@ -58,6 +59,8 @@ export function AiChatPanel({ data }: AiChatPanelProps) {
   const projectId = params.id as string;
   const { locale } = useLocaleStore();
   const { isOpen, position, size, isMaximized, open, close, setPosition, setSize, toggleMaximize } = useAiChatStore();
+  // 모바일: 드래그·리사이즈 없이 화면 하단 시트로 고정
+  const isMobile = useIsMobile();
   const [input, setInput] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -135,14 +138,14 @@ export function AiChatPanel({ data }: AiChatPanelProps) {
 
   // --- Drag handlers ---
   const handlePointerDown = useCallback((e: React.PointerEvent) => {
-    if (!position || isMaximized) return;
+    if (!position || isMaximized || isMobile) return;
     dragging.current = true;
     offset.current = {
       x: e.clientX - position.x,
       y: e.clientY - position.y,
     };
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
-  }, [position, isMaximized]);
+  }, [position, isMaximized, isMobile]);
 
   const handlePointerMove = useCallback((e: React.PointerEvent) => {
     if (!dragging.current) return;
@@ -211,7 +214,7 @@ export function AiChatPanel({ data }: AiChatPanelProps) {
     return (
       <Button
         onClick={open}
-        className="fixed bottom-6 right-6 z-50 gap-1.5 bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-white shadow-lg"
+        className="fixed bottom-safe-6 right-6 z-50 gap-1.5 bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-white shadow-lg"
       >
         <Sparkles className="h-4 w-4" />
         {t(locale, 'ai.chat.open')}
@@ -222,24 +225,30 @@ export function AiChatPanel({ data }: AiChatPanelProps) {
   return (
     <div
       ref={panelRef}
-      className="fixed z-50 flex flex-col bg-background border border-violet-500/20 rounded-xl shadow-2xl overflow-hidden transition-shadow hover:shadow-violet-500/10"
-      style={{
-        left: panelX,
-        top: panelY,
-        width: panelWidth,
-        height: panelHeight,
-      }}
+      className={`fixed z-50 flex flex-col bg-background border border-violet-500/20 shadow-2xl overflow-hidden transition-shadow hover:shadow-violet-500/10 ${
+        isMobile ? 'inset-x-0 bottom-0 rounded-t-2xl pb-safe' : 'rounded-xl'
+      }`}
+      style={
+        isMobile
+          ? { height: '85dvh' }
+          : {
+              left: panelX,
+              top: panelY,
+              width: panelWidth,
+              height: panelHeight,
+            }
+      }
     >
       {/* Draggable header */}
       <div
         className="flex items-center justify-between py-2.5 px-3 border-b bg-gradient-to-r from-violet-500/5 to-purple-500/5 select-none shrink-0"
-        style={{ cursor: isMaximized ? 'default' : (dragging.current ? 'grabbing' : 'grab'), height: HEADER_HEIGHT }}
+        style={{ cursor: isMaximized || isMobile ? 'default' : (dragging.current ? 'grabbing' : 'grab'), height: HEADER_HEIGHT }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
       >
         <div className="flex items-center gap-2">
-          {!isMaximized && <GripHorizontal className="h-3.5 w-3.5 text-muted-foreground" />}
+          {!isMaximized && !isMobile && <GripHorizontal className="h-3.5 w-3.5 text-muted-foreground" />}
           <Bot className="h-4 w-4 text-violet-500" />
           <span className="font-medium text-sm">{t(locale, 'ai.chat.title')}</span>
         </div>
@@ -248,12 +257,13 @@ export function AiChatPanel({ data }: AiChatPanelProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7"
+              className="h-7 w-7 max-md:h-10 max-md:w-10"
               onClick={reset}
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </Button>
           </IconTooltip>
+          {!isMobile && (
           <IconTooltip label={isMaximized ? '복원' : '최대화'}>
             <Button
               variant="ghost"
@@ -264,11 +274,12 @@ export function AiChatPanel({ data }: AiChatPanelProps) {
               {isMaximized ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
             </Button>
           </IconTooltip>
+          )}
           <IconTooltip label="닫기">
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7"
+              className="h-7 w-7 max-md:h-10 max-md:w-10"
               onClick={close}
             >
               <X className="h-3.5 w-3.5" />
@@ -278,7 +289,7 @@ export function AiChatPanel({ data }: AiChatPanelProps) {
       </div>
 
       {/* Messages area */}
-      <ScrollArea className="flex-1 px-4 py-3" style={{ height: messagesMaxHeight }}>
+      <ScrollArea className="flex-1 min-h-0 px-4 py-3" style={isMobile ? undefined : { height: messagesMaxHeight }}>
         <div className="space-y-4">
           {messages.length === 0 && !isStreaming && (
             <div className="space-y-4">
@@ -372,7 +383,8 @@ export function AiChatPanel({ data }: AiChatPanelProps) {
           onKeyDown={handleKeyDown}
           placeholder={t(locale, 'ai.chat.inputPlaceholder')}
           disabled={isStreaming}
-          className="text-sm"
+          // iOS는 16px 미만 입력창에 포커스하면 화면을 확대한다
+          className="text-base md:text-sm"
         />
         {isStreaming ? (
           <IconTooltip label={t(locale, 'ai.chat.stopStreaming')}>
@@ -400,7 +412,7 @@ export function AiChatPanel({ data }: AiChatPanelProps) {
       </div>
 
       {/* Resize handle (bottom-right corner) */}
-      {!isMaximized && (
+      {!isMaximized && !isMobile && (
         <div
           className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize group"
           onPointerDown={handleResizePointerDown}

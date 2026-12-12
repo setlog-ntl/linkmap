@@ -321,7 +321,8 @@ export function TemplatePickerStep({
   };
 
   return (
-    <div className="space-y-6">
+    // 모바일: 하단 고정 배포 바 높이만큼 여백 확보
+    <div className={`space-y-6 ${canProceed ? 'pb-24 md:pb-0' : ''}`}>
       {/* GitHub connection status — inline indicator */}
       {isAuthenticated && (
         <div className={`flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg border text-sm ${
@@ -406,6 +407,9 @@ export function TemplatePickerStep({
               <Input
                 id="site-name"
                 placeholder={t(locale, 'templatePicker.siteNamePlaceholder')}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 value={siteName}
                 onChange={(e) => handleSiteNameChange(e.target.value)}
                 className={`${TemplateIcon ? 'pl-10' : ''} ${siteNameError ? 'border-red-500' : ''}`}
@@ -444,7 +448,7 @@ export function TemplatePickerStep({
         <div className="flex items-start gap-2 text-xs text-muted-foreground bg-muted/50 rounded-md px-3 py-2">
           <Globe className="h-3.5 w-3.5 flex-shrink-0 mt-0.5" />
           {/* 모바일: URL 전체 표시 (잘림 방지) */}
-          <span className="font-mono break-all whitespace-normal text-[10px] sm:text-xs">
+          <span className="font-mono break-all whitespace-normal text-xs">
             https://{urlUsername}.github.io/{siteName || t(locale, 'templatePicker.urlPlaceholder')}
           </span>
         </div>
@@ -479,6 +483,29 @@ export function TemplatePickerStep({
           </AnimatePresence>
         </div>
       </div>
+
+      {/* 모바일: 템플릿을 고른 뒤 위로 스크롤하지 않고 바로 배포 */}
+      {canProceed && (
+        <div className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t bg-background shadow-sm px-4 pt-3 pb-safe-bar">
+          <Button
+            onClick={handleNext}
+            disabled={isDeploying}
+            className="gap-2 h-11 w-full"
+          >
+            {isDeploying ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>{t(locale, 'templatePicker.deploying')}</span>
+              </>
+            ) : (
+              <>
+                <Rocket className="h-4 w-4" />
+                <span>원클릭 배포</span>
+              </>
+            )}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

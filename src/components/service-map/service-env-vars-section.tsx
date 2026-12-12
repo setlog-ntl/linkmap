@@ -353,7 +353,7 @@ export function ServiceEnvVarsSection({
             <span className="text-xs text-muted-foreground font-mono truncate flex-1 min-w-0">
               {decrypted || maskValue(ev.encrypted_value)}
             </span>
-            <div className="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+            <div className="flex gap-0.5 md:opacity-0 md:group-hover:opacity-100 transition-opacity shrink-0">
               <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => handleDecrypt(ev.id)} disabled={decryptEnvVar.isPending} title={decrypted ? '숨기기' : '복호화'}>
                 {decrypted ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
               </Button>
@@ -375,7 +375,7 @@ export function ServiceEnvVarsSection({
             <span className="text-xs text-muted-foreground font-mono truncate max-w-[80px]">
               {decrypted || maskValue(ev.encrypted_value)}
             </span>
-            <div className="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="flex gap-0.5 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
               <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => handleCopyEnvVar(ev)} disabled={copyingId === ev.id} title="복사">
                 {copyingId === ev.id ? <Check className="h-3 w-3 text-green-600" /> : <Copy className="h-3 w-3" />}
               </Button>
@@ -767,7 +767,7 @@ export function ServiceEnvVarsSection({
                               <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => { setAddingKey(template.name); setFormValue(''); }} title="추가">
                                 <Plus className="h-3 w-3" />
                               </Button>
-                              <Button variant="ghost" size="icon" className="h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground" onClick={() => setDismissedKeys((prev) => new Set([...prev, template.name]))} title="목록에서 숨기기">
+                              <Button variant="ghost" size="icon" className="h-5 w-5 md:opacity-0 md:group-hover:opacity-100 transition-opacity text-muted-foreground" onClick={() => setDismissedKeys((prev) => new Set([...prev, template.name]))} title="목록에서 숨기기">
                                 <X className="h-3 w-3" />
                               </Button>
                             </div>
@@ -784,7 +784,7 @@ export function ServiceEnvVarsSection({
                               <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => { setAddingKey(template.name); setFormValue(''); }} title="추가">
                                 <Plus className="h-3 w-3" />
                               </Button>
-                              <Button variant="ghost" size="icon" className="h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground" onClick={() => setDismissedKeys((prev) => new Set([...prev, template.name]))} title="목록에서 숨기기">
+                              <Button variant="ghost" size="icon" className="h-5 w-5 md:opacity-0 md:group-hover:opacity-100 transition-opacity text-muted-foreground" onClick={() => setDismissedKeys((prev) => new Set([...prev, template.name]))} title="목록에서 숨기기">
                                 <X className="h-3 w-3" />
                               </Button>
                             </div>

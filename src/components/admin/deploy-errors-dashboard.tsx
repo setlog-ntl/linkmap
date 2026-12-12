@@ -453,8 +453,8 @@ export default function DeployErrorsDashboard() {
               </CardContent>
             </Card>
           ) : (
-            <div className="border rounded-lg overflow-hidden">
-              <table className="w-full text-sm">
+            <div className="border rounded-lg overflow-x-auto">
+              <table className="w-full min-w-[640px] text-sm">
                 <thead className="bg-muted/50">
                   <tr>
                     <th className="text-left p-3 font-medium">시간</th>

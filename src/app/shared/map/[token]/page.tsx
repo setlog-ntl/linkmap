@@ -11,7 +11,7 @@ const ServiceMapShared = dynamic(
   () => import('@/components/service-map/shared-map-client'),
   {
     ssr: false,
-    loading: () => <Skeleton className="h-[calc(100vh-4rem)] min-h-[500px] rounded-lg" />,
+    loading: () => <Skeleton className="h-[calc(100dvh-4rem)] min-h-[500px] rounded-lg" />,
   }
 );
 

@@ -32,7 +32,7 @@ export function DevtoolsRow({ data, projectId }: DevtoolsRowProps) {
 
       <div className="grid grid-cols-12 gap-6">
         {[...groups.entries()].map(([sub, cards]) => (
-          <div key={sub} className="col-span-4 space-y-2">
+          <div key={sub} className="col-span-12 md:col-span-4 space-y-2">
             <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
               {allCategoryLabels[sub as ServiceCategory] ?? sub}
             </p>
@@ -48,7 +48,7 @@ export function DevtoolsRow({ data, projectId }: DevtoolsRowProps) {
           </p>
         )}
 
-        <div className="col-span-4">
+        <div className="col-span-12 md:col-span-4">
           <AddServiceCard projectId={projectId} />
         </div>
       </div>
