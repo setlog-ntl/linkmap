@@ -11,10 +11,17 @@ function expireAuthCookies(request: NextRequest, response: NextResponse) {
   }
 }
 
-/** 세션 갱신 중 설정된 쿠키(토큰 회전 결과)를 리다이렉트 응답에도 전달 */
-function copyResponseCookies(from: NextResponse, to: NextResponse) {
+/** 세션 갱신 중 설정된 쿠키(토큰 회전 결과)와 캐시 금지 헤더를 리다이렉트 응답에도 전달 */
+function copyResponseCookies(
+  from: NextResponse,
+  to: NextResponse,
+  cacheHeaders: Record<string, string>
+) {
   for (const cookie of from.cookies.getAll()) {
     to.cookies.set(cookie);
+  }
+  for (const [key, value] of Object.entries(cacheHeaders)) {
+    to.headers.set(key, value);
   }
 }
 
@@ -30,17 +37,25 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
+  // 인증 쿠키를 쓰는 응답은 CDN에 캐시되면 안 된다(다른 사용자에게 세션 노출).
+  // @supabase/ssr 0.10+가 setAll 두 번째 인자로 주는 캐시 금지 헤더를 모든 응답에 싣는다.
+  let cacheHeaders: Record<string, string> = {};
+
   try {
     const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
       cookies: {
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(cookiesToSet) {
+        setAll(cookiesToSet, headers) {
           supabaseResponse = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) => {
             supabaseResponse.cookies.set(name, value, options ?? {});
           });
+          cacheHeaders = headers ?? {};
+          for (const [key, value] of Object.entries(cacheHeaders)) {
+            supabaseResponse.headers.set(key, value);
+          }
         },
       },
     });
@@ -74,7 +89,7 @@ export async function updateSession(request: NextRequest) {
       const intended = request.nextUrl.pathname + request.nextUrl.search;
       redirectUrl.search = `?redirect=${encodeURIComponent(intended)}`;
       const redirectResponse = NextResponse.redirect(redirectUrl);
-      copyResponseCookies(supabaseResponse, redirectResponse);
+      copyResponseCookies(supabaseResponse, redirectResponse, cacheHeaders);
       if (isDeadSession) {
         expireAuthCookies(request, redirectResponse);
       }
@@ -97,7 +112,7 @@ export async function updateSession(request: NextRequest) {
       const redirectResponse = NextResponse.redirect(redirectUrl);
       // 토큰이 이번 요청에서 회전됐다면 새 쿠키를 반드시 전달 —
       // 유실 시 브라우저가 이미 소비된 refresh token을 재사용해 세션이 강제 종료됨
-      copyResponseCookies(supabaseResponse, redirectResponse);
+      copyResponseCookies(supabaseResponse, redirectResponse, cacheHeaders);
       return redirectResponse;
     }
   } catch (error) {

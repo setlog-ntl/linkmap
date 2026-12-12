@@ -23,6 +23,39 @@ function mockAuth(user: unknown, error: unknown) {
   } as never);
 }
 
+type RotatingCookieOpts = {
+  cookies: {
+    setAll: (
+      cookies: Array<{ name: string; value: string; options?: Record<string, unknown> }>,
+      headers?: Record<string, string>
+    ) => void;
+  };
+};
+
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'private, no-cache, no-store, must-revalidate, max-age=0',
+  Expires: '0',
+  Pragma: 'no-cache',
+};
+
+/** getUser 도중 토큰이 회전되어 setAll(쿠키, 캐시 금지 헤더)이 호출되는 상황 */
+function mockRotation() {
+  vi.mocked(createServerClient).mockImplementation((_url, _key, opts) => {
+    const options = opts as unknown as RotatingCookieOpts;
+    return {
+      auth: {
+        getUser: vi.fn().mockImplementation(async () => {
+          options.cookies.setAll(
+            [{ name: 'sb-abc-auth-token', value: 'rotated-token', options: { path: '/' } }],
+            NO_STORE_HEADERS
+          );
+          return { data: { user: { id: 'user-1' } }, error: null };
+        }),
+      },
+    } as never;
+  });
+}
+
 function makeRequest(path: string, cookie?: string) {
   return new NextRequest(new URL(path, 'http://localhost:3000'), {
     headers: cookie ? { cookie } : undefined,
@@ -141,13 +174,7 @@ describe('updateSession — 토큰 회전 쿠키 전달', () => {
   it('세션 갱신으로 설정된 쿠키를 리다이렉트 응답에도 전달한다', async () => {
     // getUser 중 토큰 회전이 일어나 setAll이 호출되는 상황 재현
     vi.mocked(createServerClient).mockImplementation((_url, _key, opts) => {
-      const options = opts as {
-        cookies: {
-          setAll: (
-            cookies: Array<{ name: string; value: string; options?: Record<string, unknown> }>
-          ) => void;
-        };
-      };
+      const options = opts as unknown as RotatingCookieOpts;
       return {
         auth: {
           getUser: vi.fn().mockImplementation(async () => {
@@ -167,5 +194,31 @@ describe('updateSession — 토큰 회전 쿠키 전달', () => {
     // (유실 시 브라우저가 이미 소비된 refresh token을 재사용해 세션 강제 종료)
     expect(response.status).toBe(307);
     expect(response.cookies.get('sb-abc-auth-token')?.value).toBe('rotated-token');
+  });
+});
+
+describe('updateSession — 인증 쿠키 응답의 CDN 캐시 금지 헤더', () => {
+  // @supabase/ssr 0.10+는 setAll 두 번째 인자로 캐시 금지 헤더를 준다.
+  // 엣지가 HTML을 장기 캐시하므로, 회전된 세션 쿠키가 실린 응답이 캐시되면
+  // 다른 사용자에게 그 세션이 서빙될 수 있다.
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('통과 응답에 캐시 금지 헤더를 싣는다', async () => {
+    mockRotation();
+    const response = await updateSession(makeRequest('/pricing', 'sb-abc-auth-token=old-token'));
+
+    expect(response.cookies.get('sb-abc-auth-token')?.value).toBe('rotated-token');
+    expect(response.headers.get('cache-control')).toBe(NO_STORE_HEADERS['Cache-Control']);
+    expect(response.headers.get('pragma')).toBe('no-cache');
+  });
+
+  it('리다이렉트 응답에도 캐시 금지 헤더를 싣는다', async () => {
+    mockRotation();
+    const response = await updateSession(makeRequest('/login', 'sb-abc-auth-token=old-token'));
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get('cache-control')).toBe(NO_STORE_HEADERS['Cache-Control']);
   });
 });
