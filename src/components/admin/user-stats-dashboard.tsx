@@ -197,7 +197,7 @@ function UsersTab() {
                   <XAxis dataKey="label" tick={{ fontSize: 11 }} interval={4} />
                   <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
                   <Tooltip
-                    formatter={(value: number | undefined) => [`${value ?? 0}명`, '신규 가입'] as [string, string]}
+                    formatter={(value) => [`${value ?? 0}명`, '신규 가입'] as [string, string]}
                     labelFormatter={(label) => `날짜: ${String(label)}`}
                   />
                   <Area
@@ -236,7 +236,7 @@ function UsersTab() {
                       />
                     ))}
                   </Pie>
-                  <Tooltip formatter={(value: number | undefined) => [`${value ?? 0}명`] as [string]} />
+                  <Tooltip formatter={(value) => [`${value ?? 0}명`] as [string]} />
                   <Legend />
                 </PieChart>
               </ResponsiveContainer>
@@ -543,7 +543,7 @@ function VisitorsTab() {
                   <XAxis dataKey="label" tick={{ fontSize: 11 }} interval={4} />
                   <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
                   <Tooltip
-                    formatter={(value: number | undefined) => [`${value ?? 0}`, '세션'] as [string, string]}
+                    formatter={(value) => [`${value ?? 0}`, '세션'] as [string, string]}
                     labelFormatter={(label) => `날짜: ${String(label)}`}
                   />
                   <Area
@@ -569,7 +569,7 @@ function VisitorsTab() {
                   <XAxis dataKey="label" tick={{ fontSize: 11 }} interval={4} />
                   <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
                   <Tooltip
-                    formatter={(value: number | undefined) => [`${value ?? 0}`, '페이지뷰'] as [string, string]}
+                    formatter={(value) => [`${value ?? 0}`, '페이지뷰'] as [string, string]}
                     labelFormatter={(label) => `날짜: ${String(label)}`}
                   />
                   <Area

@@ -225,7 +225,7 @@ export default function UsageStatsDashboard() {
                       width={55}
                     />
                     <Tooltip
-                      formatter={(value: number | undefined) => [`${value ?? 0}개`, '연결 수'] as [string, string]}
+                      formatter={(value) => [`${value ?? 0}개`, '연결 수'] as [string, string]}
                       labelFormatter={(label) => String(label)}
                     />
                     <Bar dataKey="count" fill="#4F7BE0" radius={[0, 4, 4, 0]} />
@@ -264,7 +264,7 @@ export default function UsageStatsDashboard() {
                       ))}
                     </Pie>
                     <Tooltip
-                      formatter={(value: number | undefined) => [`${value ?? 0}개`, '연결 수'] as [string, string]}
+                      formatter={(value) => [`${value ?? 0}개`, '연결 수'] as [string, string]}
                     />
                     <Legend />
                   </PieChart>
