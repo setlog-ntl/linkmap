@@ -280,7 +280,7 @@
 |--------|------|
 | **Supabase PostgreSQL** | 메인 DB (35+ 테이블, RLS) |
 | **Supabase Storage** | 파일 업로드 (프로필, 아이콘, 첨부) |
-| **Cloudflare KV** | ISR 캐시 (`NEXT_CACHE_KV`) |
+| **Cloudflare KV** | ISR 캐시 (`NEXT_INC_CACHE_KV`) |
 
 ### 보안 & 암호화
 | 기술 | 용도 |
