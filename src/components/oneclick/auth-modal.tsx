@@ -15,7 +15,8 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Github, Loader2, LogIn } from 'lucide-react';
+import { Loader2, LogIn } from 'lucide-react';
+import { Github } from '@/components/icons/brand-icons';
 import { GoogleIcon } from '@/components/icons/google-icon';
 import { useLocaleStore } from '@/stores/locale-store';
 import { t } from '@/lib/i18n';

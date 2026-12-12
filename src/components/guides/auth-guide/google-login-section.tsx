@@ -13,7 +13,6 @@ import { FlowDiagram, type FlowNode } from './flow-diagram';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import {
-  Chrome,
   Settings,
   Shield,
   KeyRound,
@@ -25,6 +24,7 @@ import {
   LogIn,
   ArrowRight,
 } from 'lucide-react';
+import { Chrome } from '@/components/icons/brand-icons';
 
 interface SetupStep {
   step: number;

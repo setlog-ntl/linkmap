@@ -7,13 +7,13 @@ import {
   Loader2,
   RefreshCw,
   AlertTriangle,
-  Github,
   ExternalLink,
   Globe,
   LayoutDashboard,
   GitFork,
   Crown,
 } from 'lucide-react';
+import { Github } from '@/components/icons/brand-icons';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Link from 'next/link';
 import { useLocaleStore } from '@/stores/locale-store';

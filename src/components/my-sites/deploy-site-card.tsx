@@ -14,7 +14,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { ExternalLink, Github, Globe, LayoutDashboard, Loader2, Pencil, RefreshCw, Trash2, Trophy } from 'lucide-react';
+import { ExternalLink, Globe, LayoutDashboard, Loader2, Pencil, RefreshCw, Trash2, Trophy } from 'lucide-react';
+import { Github } from '@/components/icons/brand-icons';
 import { useLocaleStore } from '@/stores/locale-store';
 import { t } from '@/lib/i18n';
 import { useDeleteDeployment, useRedeployDeployment, type HomepageDeploy } from '@/lib/queries/oneclick';

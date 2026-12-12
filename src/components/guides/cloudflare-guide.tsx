@@ -24,7 +24,6 @@ import {
   Key,
   GitBranch,
   CheckCircle2,
-  Github,
   ExternalLink,
   Check,
   ArrowRight,
@@ -32,6 +31,7 @@ import {
   Copy,
   type LucideIcon,
 } from 'lucide-react';
+import { Github } from '@/components/icons/brand-icons';
 
 interface GuideStepTip {
   textKey: string;

@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import {
   CheckCircle2,
   ExternalLink,
-  Github,
   Globe,
   LayoutDashboard,
   Loader2,
@@ -16,6 +15,7 @@ import {
   Check,
   Link as LinkIcon,
 } from 'lucide-react';
+import { Github } from '@/components/icons/brand-icons';
 import { useLocaleStore } from '@/stores/locale-store';
 import { t, type Locale } from '@/lib/i18n';
 import Link from 'next/link';

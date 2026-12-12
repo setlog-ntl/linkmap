@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Shield, Chrome, MessageCircle } from 'lucide-react';
+import { Shield, MessageCircle } from 'lucide-react';
+import { Chrome } from '@/components/icons/brand-icons';
 import type { LucideIcon } from 'lucide-react';
 
 interface SubNavItem {

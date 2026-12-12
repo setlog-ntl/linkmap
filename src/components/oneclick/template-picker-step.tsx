@@ -18,7 +18,6 @@ import {
   CheckCircle2,
   Loader2,
   Rocket,
-  Github,
   Globe,
   AlertCircle,
   Plus,
@@ -42,6 +41,7 @@ import {
   Table2,
   type LucideIcon,
 } from 'lucide-react';
+import { Github } from '@/components/icons/brand-icons';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useLocaleStore } from '@/stores/locale-store';
 import { t } from '@/lib/i18n';

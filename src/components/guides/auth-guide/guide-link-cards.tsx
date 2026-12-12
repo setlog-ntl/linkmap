@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollReveal } from '@/components/landing/scroll-reveal';
-import { Chrome, MessageCircle, ArrowRight, Clock } from 'lucide-react';
+import { MessageCircle, ArrowRight, Clock } from 'lucide-react';
+import { Chrome } from '@/components/icons/brand-icons';
 
 const guides = [
   {

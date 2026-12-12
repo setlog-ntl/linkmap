@@ -15,8 +15,8 @@ import {
   Globe,
   Lightbulb,
   Clock,
-  Github,
 } from 'lucide-react';
+import { Github } from '@/components/icons/brand-icons';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useLocaleStore } from '@/stores/locale-store';
 import { t, type Locale } from '@/lib/i18n';

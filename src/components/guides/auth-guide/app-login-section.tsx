@@ -3,7 +3,8 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { ScrollReveal } from '@/components/landing/scroll-reveal';
 import { FlowDiagram, type FlowNode } from './flow-diagram';
-import { Mail, Chrome, Github, MessageCircle, LogIn, ArrowRightLeft, LayoutDashboard } from 'lucide-react';
+import { Mail, MessageCircle, LogIn, ArrowRightLeft, LayoutDashboard } from 'lucide-react';
+import { Chrome, Github } from '@/components/icons/brand-icons';
 
 const methods = [
   {

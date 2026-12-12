@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { ArrowRight, Clapperboard, Gift, Play, Youtube } from 'lucide-react';
+import { ArrowRight, Clapperboard, Gift, Play } from 'lucide-react';
+import { Youtube } from '@/components/icons/brand-icons';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { ResourcesAdminBar } from '@/components/resources/resources-admin-bar';

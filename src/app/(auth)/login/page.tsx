@@ -12,7 +12,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Github, Loader2, MailWarning } from 'lucide-react';
+import { Loader2, MailWarning } from 'lucide-react';
+import { Github } from '@/components/icons/brand-icons';
 import { GoogleIcon } from '@/components/icons/google-icon';
 
 // 구 번들(폐기 키)로 로그인 시도 시 자동 리로드가 가드에 걸렸을 때의 폴백 안내

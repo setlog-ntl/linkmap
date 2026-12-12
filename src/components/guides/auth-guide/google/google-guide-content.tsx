@@ -13,7 +13,6 @@ import { FlowDiagram, type FlowNode } from '../flow-diagram';
 import { StepCardWithScreenshot } from '../step-card-with-screenshot';
 import { googleSteps } from './google-screenshots';
 import {
-  Chrome,
   Settings,
   CheckCircle2,
   Shield,
@@ -23,6 +22,7 @@ import {
   ArrowRightLeft,
   LayoutDashboard,
 } from 'lucide-react';
+import { Chrome } from '@/components/icons/brand-icons';
 
 const googleFlow: FlowNode[] = [
   { icon: LogIn, label: 'Google 로그인 클릭', sublabel: '앱 로그인 페이지' },

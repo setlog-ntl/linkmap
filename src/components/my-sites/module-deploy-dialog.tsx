@@ -23,8 +23,8 @@ import {
   Clock,
   ExternalLink,
   AlertTriangle,
-  Github,
 } from 'lucide-react';
+import { Github } from '@/components/icons/brand-icons';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { t, type Locale } from '@/lib/i18n';
 

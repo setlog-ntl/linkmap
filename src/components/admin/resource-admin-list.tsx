@@ -11,8 +11,8 @@ import {
   Plus,
   RefreshCw,
   Trash2,
-  Youtube,
 } from 'lucide-react';
+import { Youtube } from '@/components/icons/brand-icons';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

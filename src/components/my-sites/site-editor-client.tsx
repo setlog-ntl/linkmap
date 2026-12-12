@@ -28,8 +28,8 @@ import {
   ChevronRight,
   Folder,
   Blocks,
-  Github,
 } from 'lucide-react';
+import { Github } from '@/components/icons/brand-icons';
 import {
   AlertDialog,
   AlertDialogAction,
