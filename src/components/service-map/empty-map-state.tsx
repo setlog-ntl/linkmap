@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useServiceMapStore } from '@/stores/service-map-store';
 import { useAddProjectService } from '@/lib/queries/services';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 // 프리셋 정의 (모두 무료 서비스 위주)
 const PRESETS = [
@@ -58,8 +59,9 @@ export function EmptyMapState({ projectId }: EmptyMapStateProps) {
       for (const serviceId of preset.serviceIds) {
         await addService.mutateAsync(serviceId);
       }
-    } catch {
-      // 에러가 나도 추가된 것까지는 유지
+    } catch (err) {
+      // 에러가 나도 추가된 것까지는 유지 — 실패 사실은 알린다
+      toast.error(err instanceof Error ? err.message : '일부 서비스를 추가하지 못했습니다');
     } finally {
       setLoadingPreset(null);
     }

@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from 'sonner';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { useEnvConflicts, useResolveConflict } from '@/lib/queries/env-vars';
 import { ConflictMetricsPanel } from '@/components/env/conflict-resolver/conflict-metrics-panel';
@@ -49,12 +50,18 @@ export default function EnvConflictsPage() {
   };
 
   const handleConfirmResolve = async () => {
-    await resolveConflict.mutateAsync({
-      key_name: resolveDialog.keyName,
-      source_env: resolveDialog.sourceEnv,
-      target_envs: resolveDialog.targetEnvs,
-      action: resolveDialog.action,
-    });
+    try {
+      await resolveConflict.mutateAsync({
+        key_name: resolveDialog.keyName,
+        source_env: resolveDialog.sourceEnv,
+        target_envs: resolveDialog.targetEnvs,
+        action: resolveDialog.action,
+      });
+    } catch (err) {
+      // 실패 시 다이얼로그를 열어 둔 채 원인을 알린다
+      toast.error(err instanceof Error ? err.message : '충돌 해결에 실패했습니다');
+      return;
+    }
     setResolveDialog((prev) => ({ ...prev, open: false }));
     setSelectedConflict(null);
   };

@@ -311,15 +311,23 @@ export function ServicesContent({ projectId }: ServicesContentProps) {
   }, [filteredServices, viewMode]);
 
   const handleAddService = async (serviceId: string, instanceLabel?: string, notes?: string) => {
-    if (instanceLabel || notes) {
-      await addService.mutateAsync({ serviceId, instanceLabel, notes });
-    } else {
-      await addService.mutateAsync(serviceId);
+    try {
+      if (instanceLabel || notes) {
+        await addService.mutateAsync({ serviceId, instanceLabel, notes });
+      } else {
+        await addService.mutateAsync(serviceId);
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : '서비스 추가에 실패했습니다');
     }
   };
 
   const handleRemoveService = async (projectServiceId: string) => {
-    await removeService.mutateAsync(projectServiceId);
+    try {
+      await removeService.mutateAsync(projectServiceId);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : '서비스 삭제에 실패했습니다');
+    }
   };
 
   if (isLoading) {
