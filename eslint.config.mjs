@@ -37,6 +37,11 @@ const eslintConfig = defineConfig([
       "react-hooks/error-boundaries": "warn",
       "react-hooks/set-state-in-effect": "warn",
       "react-hooks/refs": "warn",
+      // eslint-config-next 16.5에서 신규 활성화 — 기존 코드 12건, 별도 정리 전까지 warn
+      "react-hooks/immutability": "warn",
+      "react-hooks/purity": "warn",
+      "react-hooks/preserve-manual-memoization": "warn",
+      "react-hooks/static-components": "warn",
       // Workers Free Plan: prefetch={false} 필수
       "linkmap/no-link-prefetch": "error",
     },

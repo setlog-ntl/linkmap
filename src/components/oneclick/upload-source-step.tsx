@@ -207,7 +207,6 @@ export function UploadSourceStep({
           ref={folderInputRef}
           type="file"
           multiple
-          // @ts-expect-error — 폴더 선택은 표준 속성이 아니라 React 타입에 없다
           webkitdirectory=""
           className="hidden"
           onChange={(e) => {
