@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 
-export const revalidate = false; // 완전 정적: 코드 하드코딩 데이터 → 배포 시에만 변경 (Workers CPU 10ms 제한 대응)
+// DB 카탈로그를 읽는 공개 페이지 — 1시간 ISR. 쿠키를 읽는 서버 클라이언트를 쓰면 revalidate와 무관하게
+// 매 요청 동적 렌더(ƒ)가 되므로, 쿠키 없는 공개 클라이언트(anon RLS)로만 조회한다.
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: '서비스 카탈로그 | Linkmap',
@@ -9,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://www.linkmap.biz/services' },
 };
 
-import { createClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { ServiceCatalogClient } from '@/components/service/service-catalog-client';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
@@ -23,9 +25,9 @@ export default async function ServicesPage() {
   let guideApiKeyMap: Record<string, { url: string; label: string | null }> = {};
 
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const [servicesRes, domainsRes, guidesRes] = await Promise.all([
-      supabase.from('services').select('*').order('name'),
+      supabase.from('services').select('*').eq('is_custom', false).order('name'),
       supabase.from('service_domains').select('*').order('order_index'),
       supabase.from('service_guides').select('service_id, api_key_url, api_key_url_label'),
     ]);

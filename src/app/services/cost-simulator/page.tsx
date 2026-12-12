@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 
-export const revalidate = false; // 완전 정적: 코드 하드코딩 데이터 → 배포 시에만 변경 (Workers CPU 10ms 제한 대응)
+// DB 카탈로그를 읽는 공개 페이지 — 1시간 ISR. 쿠키를 읽는 서버 클라이언트를 쓰면 revalidate와 무관하게
+// 매 요청 동적 렌더(ƒ)가 되므로, 쿠키 없는 공개 클라이언트(anon RLS)로만 조회한다.
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: '비용 시뮬레이터 | Linkmap',
@@ -9,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://www.linkmap.biz/services/cost-simulator' },
 };
 
-import { createClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { CostSimulatorClient } from '@/components/service/cost-simulator-client';
@@ -20,7 +22,7 @@ export default async function CostSimulatorPage() {
   let costTiers: ServiceCostTier[] = [];
 
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const [servicesRes, tiersRes] = await Promise.all([
       supabase
         .from('services')

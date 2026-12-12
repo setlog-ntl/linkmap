@@ -22,7 +22,12 @@ export function HeroSection() {
   const { locale } = useLocaleStore();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   useEffect(() => {
-    createClient().auth.getUser().then(({ data }) => setIsLoggedIn(!!data.user)).catch(() => {});
+    // CTA 문구 전환용(표시 전용, 권한 판단 아님) — getUser()의 인증 서버 왕복 없이 로컬 세션만 확인
+    createClient().auth.getSession()
+      .then(({ data }) => setIsLoggedIn(!!data.session))
+      .catch((error: unknown) => {
+        console.error('[hero] 세션 확인 실패:', error instanceof Error ? error.message : error);
+      });
   }, []);
 
   return (

@@ -76,6 +76,10 @@ export default function RootLayout({
   return (
     <html lang="ko" suppressHydrationWarning>
       <head>
+        {/* Pretendard: CSS @import는 globals.css 다운로드 후에야 요청이 시작돼 폰트가 늦게 뜬다 —
+            head에서 바로 요청하고 CDN 연결을 미리 연다 */}
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
         {GA_ID && (
           <>
             <Script

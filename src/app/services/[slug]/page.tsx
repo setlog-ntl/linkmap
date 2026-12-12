@@ -1,8 +1,11 @@
-export const revalidate = false; // 완전 정적: 코드 하드코딩 데이터 → 배포 시에만 변경 (Workers CPU 10ms 제한 대응)
+// DB 카탈로그를 읽는 공개 페이지 — 1시간 ISR. 쿠키를 읽는 서버 클라이언트를 쓰면 revalidate와 무관하게
+// 매 요청 동적 렌더(ƒ)가 되므로, 쿠키 없는 공개 클라이언트(anon RLS)로만 조회한다.
+export const revalidate = 3600;
 
 import type { Metadata } from 'next';
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/public';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { ServiceDetailClient } from '@/components/service/service-detail-client';
@@ -14,14 +17,24 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const supabase = await createClient();
-  const { data: service } = await supabase
+// 빌드 시 미리 만들지 않고 첫 방문 때 생성 후 캐시(on-demand ISR) — 빈 배열이 없으면 동적 렌더(ƒ)로 처리된다
+export async function generateStaticParams() {
+  return [];
+}
+
+// generateMetadata와 페이지가 같은 서비스를 두 번 조회하지 않도록 요청 단위로 공유
+const getService = cache(async (slug: string) => {
+  const { data } = await createPublicClient()
     .from('services')
-    .select('name, description, description_ko, category')
+    .select('*')
     .eq('slug', slug)
     .single();
+  return data;
+});
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const service = await getService(slug);
 
   if (!service) {
     return { title: '서비스를 찾을 수 없습니다 | Linkmap' };
@@ -44,14 +57,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ServiceDetailPage({ params }: Props) {
   const { slug } = await params;
-  const supabase = await createClient();
-
-  // Fetch service by slug
-  const { data: service } = await supabase
-    .from('services')
-    .select('*')
-    .eq('slug', slug)
-    .single();
+  const supabase = createPublicClient();
+  const service = await getService(slug);
 
   if (!service) notFound();
 
