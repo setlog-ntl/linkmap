@@ -202,6 +202,8 @@
 
 **TS Type**: `ServiceComparison` (`src/types/service.ts`)
 
+**RLS**: 누구나 읽기 (M111 — 이전엔 authenticated 전용이라 공개 /services/compare가 비로그인에게 비어 보였음)
+
 ### service_cost_tiers
 > 서비스 가격 단계
 
