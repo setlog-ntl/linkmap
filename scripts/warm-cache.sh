@@ -7,7 +7,12 @@ set -euo pipefail
 
 BASE_URL="${1:-https://linkmap.biz}"
 FAILED=0
+FORBIDDEN=0
 TOTAL=0
+
+# curl 기본 UA(curl/x.y)는 Cloudflare 봇 규칙에 403으로 막힌다(2026-09 배포 런 170개 중 169개 403).
+# 브라우저형 UA + 식별 문자열을 보낸다. CF WAF에서 이 UA를 허용(Skip)하면 러너 IP 차단도 풀린다.
+USER_AGENT="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 LinkmapCacheWarmer/1.0"
 
 # 주요 공개 페이지 목록 (Workers CPU 초과 방지를 위해 순차 요청)
 # QA 점검(2026-03-30) 기준 — 503 발생 경로 전수 추가
@@ -20,8 +25,6 @@ PAGES=(
   "/services/cost-simulator"
   "/blog"
   "/showcase"
-  "/about"
-  "/changelog"
 
   # ── 인증 (force-dynamic → 정적화 전환 후에도 초기 1회 워밍 필요) ──
   "/login"
@@ -209,13 +212,14 @@ echo "---"
 for path in "${PAGES[@]}"; do
   TOTAL=$((TOTAL + 1))
   url="${BASE_URL}${path}"
-  status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$url" 2>/dev/null || echo "000")
+  status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 -A "$USER_AGENT" -H "Accept: text/html" "$url" 2>/dev/null || echo "000")
 
   if [ "$status" -ge 200 ] && [ "$status" -lt 400 ]; then
     echo "✅ ${status} ${path}"
   else
     echo "⚠️  ${status} ${path}"
     FAILED=$((FAILED + 1))
+    if [ "$status" = "403" ]; then FORBIDDEN=$((FORBIDDEN + 1)); fi
   fi
 
   sleep 1
@@ -223,6 +227,11 @@ done
 
 echo "---"
 echo "Result: ${TOTAL} pages, ${FAILED} failed"
+
+if [ "$FORBIDDEN" -gt 0 ]; then
+  echo "⚠️  403 ${FORBIDDEN}건 — Cloudflare WAF/봇 규칙 차단으로 보임. 대시보드 Security > WAF에서"
+  echo "    User-Agent에 LinkmapCacheWarmer 포함 시 Skip(봇 차단 포함) 규칙을 추가하세요."
+fi
 
 if [ "$FAILED" -gt 0 ]; then
   echo "⚠️  Some pages failed to warm. Check logs above."

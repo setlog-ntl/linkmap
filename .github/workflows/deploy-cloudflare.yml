@@ -17,15 +17,17 @@ on:
     types: [completed]
   workflow_dispatch:
 
-concurrency:
-  group: deploy-production
-  cancel-in-progress: true
-
 jobs:
   deploy:
     name: Build & Deploy
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    # concurrency는 잡 레벨에 둔다. 워크플로 레벨이면 CI 실패로 생긴 workflow_run 런이
+    # (결국 if로 skipped) 진행 중인 수동 디스패치를 취소해 아무것도 배포되지 않았다(2026-09-14).
+    # 잡 레벨은 if 통과 후에만 그룹에 들어가고, 진행 중인 배포는 취소하지 않고 대기시킨다.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
 
     steps:
       - uses: actions/checkout@v4
@@ -77,8 +79,8 @@ jobs:
           POLAR_ACCESS_TOKEN: ${{ secrets.POLAR_ACCESS_TOKEN }}
           POLAR_WEBHOOK_SECRET: ${{ secrets.POLAR_WEBHOOK_SECRET }}
 
+      # 실패 시 배포 중단 — 시크릿 로테이션이 조용히 실패한 채 구 시크릿으로 배포되는 것을 막는다
       - name: Set Cloudflare Workers secrets
-        continue-on-error: true
         run: |
           echo "$POLAR_ACCESS_TOKEN" | npx wrangler secret put POLAR_ACCESS_TOKEN
           echo "$POLAR_WEBHOOK_SECRET" | npx wrangler secret put POLAR_WEBHOOK_SECRET
@@ -117,8 +119,8 @@ jobs:
 
       # 엣지 캐시 퍼지 — HTML이 s-maxage 장기 캐시라 퍼지 없이는 구 빌드(구 키·404 청크)가
       # 배포 후에도 계속 서빙됨 (2026-07-12 키 로테이션 후 ~12시간 스테일 사고 재발 방지)
+      # 퍼지 실패는 잡 실패로 드러낸다(배포는 이미 끝났지만 스테일 HTML이 남으므로 재실행 필요)
       - name: Purge Cloudflare cache
-        continue-on-error: true
         run: |
           if [ -z "${{ secrets.CLOUDFLARE_ZONE_ID }}" ]; then
             echo "::warning::CLOUDFLARE_ZONE_ID secret 미설정 — 캐시 퍼지 건너뜀 (스테일 HTML 잔존 위험)"
