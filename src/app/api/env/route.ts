@@ -4,7 +4,7 @@ import { encrypt } from '@/lib/crypto';
 import { createEnvVarSchema, updateEnvVarSchema } from '@/lib/validations/env';
 import { unauthorizedError, notFoundError, validationError, quotaExceededError } from '@/lib/api/errors';
 import { logAudit } from '@/lib/audit';
-import { triggerAutoSync } from '@/lib/github/auto-sync';
+import { scheduleAutoSync } from '@/lib/github/auto-sync';
 import { checkEnvVarQuota } from '@/lib/quota';
 import { buildServiceMapsFromDB, resolveServiceId } from '@/lib/utils/env-service-matcher';
 import type { DbEnvVarWithProject } from '@/lib/supabase/types';
@@ -78,8 +78,8 @@ export async function POST(request: NextRequest) {
     details: { key_name, project_id },
   });
 
-  // Trigger auto-sync to GitHub (non-blocking)
-  triggerAutoSync(project_id, environment, user.id).catch(() => {});
+  // Trigger auto-sync to GitHub (non-blocking, after()로 응답 후 실행)
+  scheduleAutoSync(project_id, environment, user.id);
 
   return NextResponse.json({ ...data, decrypted_value: value });
 }
@@ -139,9 +139,9 @@ export async function PATCH(request: NextRequest) {
     details: { updated_fields: Object.keys(updates).filter(k => k !== 'updated_at') },
   });
 
-  // Trigger auto-sync (non-blocking)
+  // Trigger auto-sync (non-blocking, after()로 응답 후 실행)
   if (data) {
-    triggerAutoSync(envVarTyped.project_id, data.environment, user.id).catch(() => {});
+    scheduleAutoSync(envVarTyped.project_id, data.environment, user.id);
   }
 
   return NextResponse.json(data);
@@ -184,10 +184,10 @@ export async function DELETE(request: NextRequest) {
     details: { key_name: envVarDel.key_name },
   });
 
-  // Trigger auto-sync with deleted key info (non-blocking)
-  triggerAutoSync(envVarDel.project_id, envVarDel.environment, user.id, {
+  // Trigger auto-sync with deleted key info (non-blocking, after()로 응답 후 실행)
+  scheduleAutoSync(envVarDel.project_id, envVarDel.environment, user.id, {
     deletedKeys: [envVarDel.key_name],
-  }).catch(() => {});
+  });
 
   return NextResponse.json({ success: true });
 }

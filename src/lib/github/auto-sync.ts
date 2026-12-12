@@ -8,6 +8,26 @@ import { getRepoPublicKey, createOrUpdateSecret, deleteSecret } from './api';
 import { encryptSecretForGitHub } from './nacl-encrypt';
 import { mapEnvVarToSecretName } from './auto-map';
 import { logAudit } from '@/lib/audit';
+import { after } from 'next/server';
+
+/**
+ * 응답을 막지 않고 자동 동기화를 예약한다.
+ * 그냥 띄워 두면(fire-and-forget) Workers가 응답 직후 요청을 끝내면서 동기화가 중간에
+ * 끊길 수 있다. after()는 OpenNext에서 waitUntil로 연결되어 응답 후에도 끝까지 실행된다.
+ */
+export function scheduleAutoSync(...args: Parameters<typeof triggerAutoSync>): void {
+  after(() =>
+    triggerAutoSync(...args).then(
+      () => undefined,
+      (error: unknown) => {
+        console.error(
+          '[auto-sync] GitHub 자동 동기화 실패:',
+          error instanceof Error ? error.message : error
+        );
+      }
+    )
+  );
+}
 
 export interface AutoSyncResult {
   repo: string;

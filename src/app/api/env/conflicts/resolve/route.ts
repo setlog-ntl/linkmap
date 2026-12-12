@@ -4,7 +4,7 @@ import { encrypt, decrypt } from '@/lib/crypto';
 import { unauthorizedError, notFoundError, validationError } from '@/lib/api/errors';
 import { logAudit } from '@/lib/audit';
 import { resolveConflictSchema } from '@/lib/validations/env-conflicts';
-import { triggerAutoSync } from '@/lib/github/auto-sync';
+import { scheduleAutoSync } from '@/lib/github/auto-sync';
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
       }
 
       // Trigger auto-sync for each target env
-      triggerAutoSync(project_id, targetEnv, user.id).catch(() => {});
+      scheduleAutoSync(project_id, targetEnv, user.id);
     }
 
     await logAudit(user.id, {
@@ -122,7 +122,7 @@ export async function POST(request: NextRequest) {
 
       results.push({ env: targetEnv, action: 'deleted', error: error?.message || null });
 
-      triggerAutoSync(project_id, targetEnv, user.id).catch(() => {});
+      scheduleAutoSync(project_id, targetEnv, user.id);
     }
 
     await logAudit(user.id, {
