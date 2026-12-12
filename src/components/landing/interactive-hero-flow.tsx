@@ -258,7 +258,7 @@ export function InteractiveHeroFlow() {
                 onEdgeMouseEnter={onEdgeMouseEnter}
                 onEdgeMouseLeave={onEdgeMouseLeave}
                 fitView={!isMobile}
-                fitViewOptions={{ padding: 0.18, minZoom: 0.2 }}
+                fitViewOptions={{ padding: '7.6%', minZoom: 0.2 }}
                 defaultViewport={mobileViewport}
                 minZoom={isMobile ? 0.6 : 0.1}
                 maxZoom={1.2}

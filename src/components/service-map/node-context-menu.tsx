@@ -57,7 +57,7 @@ export function NodeContextMenu({
 
   const paneMenuItems = [
     { icon: Plus, label: '서비스 추가', action: () => setCatalogSidebarOpen(true) },
-    { icon: Maximize2, label: '전체 보기', action: () => fitView({ padding: 0.3 }) },
+    { icon: Maximize2, label: '전체 보기', action: () => fitView({ padding: '11.5%' }) },
   ];
 
   if (!isNodeMenu) {

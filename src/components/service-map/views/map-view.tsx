@@ -6,12 +6,10 @@ import {
   Controls,
   Background,
   MiniMap,
-  applyNodeChanges,
-  applyEdgeChanges,
   type Edge,
   type Node,
-  type NodeChange,
-  type EdgeChange,
+  type NodeChangeset,
+  type EdgeChangeset,
   type ReactFlowInstance,
   BackgroundVariant,
   useReactFlow,
@@ -120,7 +118,7 @@ const MapViewInner = memo(function MapViewInner({ data, projectId, isReadOnly = 
   // Fit view when layout changes (search, focus) — skip initial (handled by onInit)
   useEffect(() => {
     if (!initialFitDone.current) return;
-    const timer = setTimeout(() => fitView({ padding: 0.3 }), 50);
+    const timer = setTimeout(() => fitView({ padding: '11.5%' }), 50);
     return () => clearTimeout(timer);
   }, [layoutNodes, layoutEdges, fitView]);
 
@@ -128,17 +126,17 @@ const MapViewInner = memo(function MapViewInner({ data, projectId, isReadOnly = 
   const handleInit = useCallback((instance: ReactFlowInstance) => {
     rfInstanceRef.current = instance;
     setTimeout(() => {
-      instance.fitView({ padding: 0.3 });
+      instance.fitView({ padding: '11.5%' });
       initialFitDone.current = true;
     }, 100);
   }, []);
 
-  const onNodesChange = useCallback((changes: NodeChange<Node>[]) => {
-    setNodes((nds) => applyNodeChanges(changes, nds));
+  const onNodesChange = useCallback((changes: NodeChangeset<Node>) => {
+    setNodes((nds) => changes.applyTo(nds));
   }, []);
 
-  const onEdgesChange = useCallback((changes: EdgeChange<Edge>[]) => {
-    setEdges((eds) => applyEdgeChanges(changes, eds));
+  const onEdgesChange = useCallback((changes: EdgeChangeset<Edge>) => {
+    setEdges((eds) => changes.applyTo(eds));
   }, []);
 
   const closeSheet = useServiceDetailStore((s) => s.closeSheet);
@@ -209,7 +207,7 @@ const MapViewInner = memo(function MapViewInner({ data, projectId, isReadOnly = 
           break;
         case 'f':
         case '0':
-          fitView({ padding: 0.3 });
+          fitView({ padding: '11.5%' });
           break;
         case '/':
           e.preventDefault();
@@ -276,7 +274,7 @@ const MapViewInner = memo(function MapViewInner({ data, projectId, isReadOnly = 
             <X className="h-4 w-4" />
           </Button>
         )}
-        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground rounded-full" onClick={() => { setFocusedNodeId(null); fitView({ padding: 0.3 }); }} title={t(locale, 'serviceMap.actions.fitView')}>
+        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground rounded-full" onClick={() => { setFocusedNodeId(null); fitView({ padding: '11.5%' }); }} title={t(locale, 'serviceMap.actions.fitView')}>
           <Maximize2 className="h-4 w-4" />
         </Button>
         {!isReadOnly && <ShareMapButton projectId={projectId} />}

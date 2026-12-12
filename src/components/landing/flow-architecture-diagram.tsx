@@ -150,7 +150,7 @@ export function FlowArchitectureDiagram() {
         onNodeMouseLeave={onNodeMouseLeave}
         connectionLineType={ConnectionLineType.SmoothStep}
         fitView
-        fitViewOptions={{ padding: 0.2 }}
+        fitViewOptions={{ padding: '8.3%' }}
         panOnDrag={false}
         zoomOnScroll={false}
         zoomOnPinch={false}

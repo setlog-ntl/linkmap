@@ -6,12 +6,10 @@ import {
   Controls,
   Background,
   MiniMap,
-  applyNodeChanges,
-  applyEdgeChanges,
   type Edge,
   type Node,
-  type NodeChange,
-  type EdgeChange,
+  type NodeChangeset,
+  type EdgeChangeset,
   type ReactFlowInstance,
   type Connection,
   BackgroundVariant,
@@ -296,7 +294,7 @@ export const DependencyView = memo(function DependencyView({ data, projectId, is
     return null;
   }, []);
 
-  const onNodesChange = useCallback((changes: NodeChange<Node>[]) => {
+  const onNodesChange = useCallback((changes: NodeChangeset<Node>) => {
     // Snap guides: detect alignment during drag
     let hasActiveDrag = false;
     for (const change of changes) {
@@ -319,12 +317,12 @@ export const DependencyView = memo(function DependencyView({ data, projectId, is
         setSnapGuides([]);
       }
     }
-    if (!hasActiveDrag && changes.some((c) => c.type === 'position' && c.dragging === false)) {
+    if (!hasActiveDrag && changes.toArray().some((c) => c.type === 'position' && c.dragging === false)) {
       setSnapGuides([]);
     }
 
     setNodes((prevNodes) => {
-      let updated = applyNodeChanges(changes, prevNodes);
+      let updated = changes.applyTo(prevNodes);
 
       if (!editMode) return updated;
 
@@ -416,13 +414,13 @@ export const DependencyView = memo(function DependencyView({ data, projectId, is
       }
     }
   }, [editMode, setZonePositionOverride, setDragTargetZoneKey, findZoneAtPoint, nodesResult, activeZones, setPendingOverride, setPendingNodePosition, mergedNodePositions]);
-  const onEdgesChange = useCallback((changes: EdgeChange<Edge>[]) => { setEdges((eds) => applyEdgeChanges(changes, eds)); }, []);
+  const onEdgesChange = useCallback((changes: EdgeChangeset<Edge>) => { setEdges((eds) => changes.applyTo(eds)); }, []);
 
   useEffect(() => { setNodes(layoutedNodes); setEdges([...layoutedEdges, ...zoneEdges]); }, [layoutedNodes, layoutedEdges, zoneEdges]);
 
   const handleInit = useCallback((instance: ReactFlowInstance) => {
     rfInstance.current = instance;
-    setTimeout(() => { instance.fitView({ padding: 0.4 }); initialFitDone.current = true; }, 100);
+    setTimeout(() => { instance.fitView({ padding: '14.3%' }); initialFitDone.current = true; }, 100);
   }, []);
 
   // Undo/Redo keyboard shortcuts
@@ -562,7 +560,7 @@ export const DependencyView = memo(function DependencyView({ data, projectId, is
 
     toast.success('자동 정렬이 적용되었습니다');
     // Fit view after layout settles
-    setTimeout(() => rfInstance.current?.fitView({ padding: 0.3 }), 150);
+    setTimeout(() => rfInstance.current?.fitView({ padding: '11.5%' }), 150);
   }, [edges, nodesResult, activeZones, setZonePositionOverride, setPendingNodePosition]);
 
   const handleSaveChanges = useCallback(async () => {

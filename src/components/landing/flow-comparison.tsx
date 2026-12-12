@@ -63,7 +63,7 @@ function PresetDiagram({ preset }: { preset: FlowPreset }) {
         nodeTypes={nodeTypes}
         connectionLineType={ConnectionLineType.SmoothStep}
         fitView
-        fitViewOptions={{ padding: 0.3 }}
+        fitViewOptions={{ padding: '11.5%' }}
         panOnDrag={false}
         zoomOnScroll={false}
         zoomOnPinch={false}

@@ -95,7 +95,7 @@ export function MapToolbar({
       <div className="w-px h-5 bg-border/50" />
 
       <IconTooltip label="전체 보기">
-        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground rounded-full" onClick={() => fitView({ padding: 0.3 })}>
+        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground rounded-full" onClick={() => fitView({ padding: '11.5%' })}>
           <Maximize2 className="h-4 w-4" />
         </Button>
       </IconTooltip>
@@ -170,7 +170,7 @@ export function MapToolbar({
               variant="ghost"
               size="icon"
               className="h-7 w-7 text-muted-foreground hover:text-foreground rounded-full"
-              onClick={() => { resetZoneLayout(); setTimeout(() => fitView({ padding: 0.4 }), 100); }}
+              onClick={() => { resetZoneLayout(); setTimeout(() => fitView({ padding: '14.3%' }), 100); }}
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </Button>
@@ -207,7 +207,7 @@ export function MapToolbar({
               <LayoutGrid className="mr-2 h-4 w-4" />
               Zone 추가
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => { resetZoneLayout(); setTimeout(() => fitView({ padding: 0.4 }), 100); }}>
+            <DropdownMenuItem onClick={() => { resetZoneLayout(); setTimeout(() => fitView({ padding: '14.3%' }), 100); }}>
               <RotateCcw className="mr-2 h-4 w-4" />
               자동 정렬
             </DropdownMenuItem>

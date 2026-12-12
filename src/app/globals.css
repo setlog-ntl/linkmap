@@ -2,6 +2,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* @xyflow/react 13부터 스타일이 @layer xyflow 안에 있다. Tailwind 레이어 뒤에 둬서
+   12.x(레이어 밖)처럼 유틸리티보다 우선하게 유지한다 */
+@layer xyflow;
 
 @custom-variant dark (&:is(.dark *));
 
