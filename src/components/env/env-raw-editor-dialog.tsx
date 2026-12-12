@@ -184,12 +184,15 @@ export function EnvRawEditorDialog({
         throw new Error((err as { error?: string }).error || '저장에 실패했습니다');
       }
 
-      const result = await res.json() as { added: number; updated: number; deleted: number };
+      const result = await res.json() as { added: number; updated: number; deleted: number; skipped?: number };
       const parts: string[] = [];
       if (result.added > 0) parts.push(`${result.added}개 추가`);
       if (result.updated > 0) parts.push(`${result.updated}개 수정`);
       if (result.deleted > 0) parts.push(`${result.deleted}개 삭제`);
       toast.success(parts.length > 0 ? `변수 업데이트: ${parts.join(', ')}` : '완료');
+      if (result.skipped) {
+        toast.warning(`읽을 수 없는 값 ${result.skipped}개는 빈 값으로 덮어쓰지 않고 기존 값을 유지했습니다`);
+      }
       onUpdated();
       onOpenChange(false);
     } catch (err) {

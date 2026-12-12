@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
 // ---------------------------------------------------------------------------
@@ -18,6 +18,7 @@ vi.mock('@/lib/crypto', () => ({
 import { GET, PUT } from '../route';
 import { createClient } from '@/lib/supabase/server';
 import { logAudit } from '@/lib/audit';
+import { decrypt } from '@/lib/crypto';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -260,10 +261,76 @@ describe('PUT /api/env/raw', () => {
 
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body).toEqual({ added: 1, updated: 0, deleted: 0 });
+    expect(body).toEqual({ added: 1, updated: 0, deleted: 0, skipped: 0 });
     expect(logAudit).toHaveBeenCalledWith(
       'user-1',
       expect.objectContaining({ action: 'env_var.raw_update' }),
     );
+  });
+});
+
+// GET은 복호화에 실패한 값을 빈 문자열로 내려준다. 사용자가 다른 키만 고쳐 그대로
+// 저장하면 PUT이 그 빈 값으로 원본 암호문을 덮어써, 키 문제만 해결하면 되살릴 수
+// 있던 값이 영구 소실됐다. 빈 값이면 원본을 보존하고, 새 값을 직접 입력했을 때만 갱신한다.
+describe('PUT /api/env/raw — 복호화 실패 값 보존', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(decrypt).mockImplementation((v: string) => {
+      if (v === 'corrupted') throw new Error('Unsupported state or unable to authenticate data');
+      return v.replace('encrypted:', '');
+    });
+  });
+
+  afterEach(() => {
+    vi.mocked(decrypt).mockImplementation((v: string) => v.replace('encrypted:', ''));
+  });
+
+  function mockWithUndecryptable() {
+    const mock = createMockSupabase({
+      fromResults: {
+        projects: { data: { id: projectUuid }, error: null },
+        environment_variables: {
+          data: [{ id: 'ev-1', key_name: 'API_KEY', encrypted_value: 'corrupted' }],
+          error: null,
+        },
+      },
+    });
+    vi.mocked(createClient).mockResolvedValue(mock as never);
+    return mock;
+  }
+
+  function updateCalls(mock: ReturnType<typeof createMockSupabase>) {
+    return mock.from.mock.results.flatMap(
+      (r) => (r.value as { update: ReturnType<typeof vi.fn> }).update.mock.calls,
+    );
+  }
+
+  it('빈 값으로 저장하면 원본 암호문을 덮어쓰지 않는다', async () => {
+    const mock = mockWithUndecryptable();
+
+    const res = await PUT(createPutRequest({
+      project_id: projectUuid,
+      environment: 'production',
+      vars: [{ key: 'API_KEY', value: '' }],
+    }));
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ added: 0, updated: 0, deleted: 0, skipped: 1 });
+    expect(updateCalls(mock)).toHaveLength(0);
+  });
+
+  it('새 값을 입력하면 복호화 실패 값을 교체한다', async () => {
+    const mock = mockWithUndecryptable();
+
+    const res = await PUT(createPutRequest({
+      project_id: projectUuid,
+      environment: 'production',
+      vars: [{ key: 'API_KEY', value: 'new-value' }],
+    }));
+
+    expect(await res.json()).toEqual({ added: 0, updated: 1, deleted: 0, skipped: 0 });
+    expect(updateCalls(mock)).toEqual([
+      [expect.objectContaining({ encrypted_value: 'encrypted:new-value' })],
+    ]);
   });
 });

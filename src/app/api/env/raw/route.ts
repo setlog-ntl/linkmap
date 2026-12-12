@@ -142,6 +142,7 @@ export async function PUT(request: NextRequest) {
   let added = 0;
   let updated = 0;
   let deleted = 0;
+  let skipped = 0;
 
   // 삭제: 현재 있지만 새 목록에 없는 변수 (soft delete)
   const keysToDelete = [...currentMap.keys()].filter((k) => !newKeySet.has(k));
@@ -178,7 +179,13 @@ export async function PUT(request: NextRequest) {
           updated++;
         }
       } catch {
-        // 복호화 실패 시 무조건 업데이트
+        // 복호화 실패 값은 GET이 빈 문자열로 내려준다. 그대로 저장되면 키 문제만 해결하면
+        // 되살릴 수 있는 원본 암호문이 영구 소실되므로, 빈 값이면 보존하고 새 값을
+        // 직접 입력한 경우에만 교체한다.
+        if (nv.value === '') {
+          skipped++;
+          continue;
+        }
         await supabase.from('environment_variables')
           .update({ encrypted_value: encrypt(nv.value), updated_at: new Date().toISOString() })
           .eq('id', existing.id);
@@ -191,8 +198,8 @@ export async function PUT(request: NextRequest) {
     action: 'env_var.raw_update',
     resourceType: 'environment_variable',
     resourceId: project_id,
-    details: { environment, added, updated, deleted },
+    details: { environment, added, updated, deleted, skipped },
   });
 
-  return NextResponse.json({ added, updated, deleted });
+  return NextResponse.json({ added, updated, deleted, skipped });
 }
