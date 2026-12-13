@@ -35,6 +35,11 @@
     { "binding": "NEXT_INC_CACHE_KV", "id": "531c47e4eab342088dca24e74d2cc67c" }
   ],
 
+  // ISR 갱신 큐(memory-queue)가 만료된 페이지를 다시 그리려고 자기 자신을 호출할 때 쓴다. 이름 변경 금지.
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "linkmap" }
+  ],
+
   // 환경변수는 GitHub Secrets + CI 빌드 시 주입
   // NEXT_PUBLIC_* 는 빌드 시 env로 전달 (deploy-cloudflare.yml 참고)
   // 서버 전용 시크릿은 Cloudflare 대시보드 > Workers > Settings > Variables에서 설정
